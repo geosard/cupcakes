@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Rastreio do Pedido #{{ pedido.id_pedido }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .rastreio-container {
+            max-width: 700px;
+            margin: 20px auto; 
+            padding: 30px; 
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .rastreio-container h2 {
+            display: block;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+            margin-left: 20px;
+        }
+        .timeline:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background-color: #ddd; /* Linha de fundo cinza */
+            left: -10px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            padding-left: 20px;
+        }
+        .timeline-item.ativo:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -11px;
+            width: 5px;
+            background-color: #d2a67c; /* Linha ativa */
+            height: 100%;
+        }
+        .timeline-dot {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            left: -18px;
+            top: 5px;
+            background-color: #ddd; /* Ponto inativo */
+            border: 2px solid white;
+        }
+        .timeline-item.ativo .timeline-dot {
+            background-color: #d9534f; /* Ponto ativo (vermelho de destaque) */
+            border-color: #d2a67c;
+        }
+        .timeline-status {
+            font-weight: bold;
+            color: #333;
+        }
+        .timeline-date {
+            font-size: 0.85em;
+            color: #888;
+            display: block;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+        <div class="header-links">
+            <span class="saudacao">Olá, {{ session.usuario_nome }}!</span>
+            <a href="{{ url_for('meus_pedidos') }}">&laquo; Meus Pedidos</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </header>
+
+    <div class="rastreio-container">
+        <h2>Rastreamento do Pedido #{{ pedido.id_pedido }}</h2>
+        <p>Status Atual: **{{ pedido.status }}**</p>
+        
+        <div class="timeline">
+            {% for status in status_rastreio %}
+                <div class="timeline-item {% if status.ativo %}ativo{% endif %}">
+                    <div class="timeline-dot"></div>
+                    <span class="timeline-status">{{ status.descricao }}</span>
+                    {% if status.ativo %}
+                        <span class="timeline-date">{{ status.data }}</span>
+                    {% else %}
+                        <span class="timeline-date">Aguardando...</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        
+        <a href="{{ url_for('meus_pedidos') }}" class="btn-primary" style="display: block; width: 100%; text-align: center; margin-top: 30px;">Voltar ao Histórico</a>
+    </div>
+</body>
+</html>

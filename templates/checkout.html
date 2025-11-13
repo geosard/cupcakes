@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Finalizar Pedido</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+        
+        <div class="header-links">
+            <span class="saudacao">Olá, {{ session.usuario_nome }}!</span>
+            <a href="{{ url_for('meus_pedidos') }}">Meus Pedidos</a> <a href="{{ url_for('carrinho') }}">&laquo; Voltar ao Carrinho</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </header>
+
+    <div class="checkout-container">
+        <div class="header">
+            <h2>Finalizar Pedido</h2>
+            <div class="total-display">
+                <span>Total:</span> R$ {{ "%.2f"|format(total_carrinho)|replace('.', ',') }}
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('checkout') }}">
+            <fieldset>
+                <legend>Selecione o Método de Pagamento</legend>
+                <div class="form-group radio-group">
+                    <input type="radio" id="cartao" name="metodo_pagamento" value="cartao" checked onchange="toggleCartao(true)">
+                    <label for="cartao">Cartão de Crédito</label>
+                    
+                    <input type="radio" id="pix" name="metodo_pagamento" value="pix" onchange="toggleCartao(false)">
+                    <label for="pix">Pix</label>
+                </div>
+                
+                <div id="dados_cartao">
+                    <div class="form-group">
+                        <label for="numero_cartao">Número do Cartão</label>
+                        <input type="text" id="numero_cartao" name="numero_cartao" placeholder="0000 0000 0000 0000" required>
+                    </div>
+                    <div class="card-details">
+                        <div class="form-group">
+                            <label for="validade">Validade</label>
+                            <input type="text" id="validade" name="validade" placeholder="MM/AA" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cvv">CVV</label>
+                            <input type="text" id="cvv" name="cvv" placeholder="123" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="dados_pix" style="display: none;">
+                    <p>Ao finalizar, um código QR para pagamento será gerado. A compra será concluída após a confirmação.</p>
+                </div>
+            </fieldset>
+            
+            <br>
+            <button type="submit" class="btn-primary btn-finalizar">Finalizar e Pagar</button>
+        </form>
+    </div>
+
+    <script>
+        function toggleCartao(show) {
+            document.getElementById('dados_cartao').style.display = show ? 'block' : 'none';
+            document.getElementById('dados_pix').style.display = show ? 'none' : 'block';
+        }
+        toggleCartao(true); // Garante que o cartão esteja visível por padrão
+    </script>
+</body>
+</html>

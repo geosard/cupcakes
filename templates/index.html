@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Cupcakes da Geovani - Vitrine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+
+        <div class="saudacao">
+            <a href="{{ url_for('login') }}">Fazer Login</a>
+        </div>
+    </header>
+
+    <hr style="margin: 20px 0;">
+
+    <div class="catalogo-grid">
+        {% for produto in lista_de_produtos %}
+            <div class="produto-card">
+                
+                <img src="{{ produto.imagem_url }}" alt="{{ produto.nome }}">
+                <h3>{{ produto.nome }}</h3>
+                <div class="preco">R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</div>
+                
+                <div class="popup-detalhe">
+                    <img src="{{ produto.imagem_url }}" alt="Detalhe do produto">
+                    <h4>{{ produto.nome }}</h4>
+                    <p>{{ produto.descricao }}</p>
+                    <div class="popup-preco">R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</div>
+                    
+                    <p style="text-align: center; margin-top: 10px; color: #d9534f; font-weight: bold;">
+                        <a href="{{ url_for('login') }}" style="color: #d9534f;">Faça login para pedir</a>
+                    </p>
+                </div>
+                
+            </div>
+        {% endfor %}
+        
+        {% if not lista_de_produtos %}
+            <p>Nenhum produto encontrado.</p>
+        {% endif %}
+    </div>
+    
+    <div class="login-prompt">
+        <h3>Para pedir, <a href="{{ url_for('login') }}">faça o login</a>.</h3>
+    </div>
+</body>
+</html>

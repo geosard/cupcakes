@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Avaliar {{ produto.nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Estilos adicionais para a avaliação (incluso no CSS completo do passo 2) */
+        .avaliacao-container {
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .produto-info-aval {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .produto-info-aval img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+        <div class="header-links">
+            <span class="saudacao">Olá, {{ session.usuario_nome }}!</span>
+            <a href="{{ url_for('meus_pedidos') }}">&laquo; Meus Pedidos</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </header>
+
+    <div class="avaliacao-container">
+        <h2>Avaliar Produto</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="produto-info-aval">
+            <img src="{{ produto.imagem_url }}" alt="{{ produto.nome }}">
+            <h3>{{ produto.nome }}</h3>
+            <p>{{ produto.descricao }}</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('avaliar_produto', id_produto=produto.id_produto) }}">
+            
+            <p>Sua Nota (1 a 5):</p>
+            <div class="rating">
+                <input type="radio" id="star5" name="nota" value="5" required />
+                <label for="star5" title="5 estrelas">★</label>
+                <input type="radio" id="star4" name="nota" value="4" />
+                <label for="star4" title="4 estrelas">★</label>
+                <input type="radio" id="star3" name="nota" value="3" />
+                <label for="star3" title="3 estrelas">★</label>
+                <input type="radio" id="star2" name="nota" value="2" />
+                <label for="star2" title="2 estrelas">★</label>
+                <input type="radio" id="star1" name="nota" value="1" />
+                <label for="star1" title="1 estrela">★</label>
+            </div>
+
+            <label for="comentario" style="display: block; margin-bottom: 5px;">Comentário (opcional):</label>
+            <textarea id="comentario" name="comentario" placeholder="Escreva sua opinião sobre o produto..."></textarea>
+            
+            <button type="submit" class="btn-primary" style="margin-top: 20px;">Enviar Avaliação</button>
+        </form>
+    </div>
+</body>
+</html>

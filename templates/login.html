@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Cupcakes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+        
+        <div class="header-links">
+            <a href="{{ url_for('home') }}">Início</a>
+            <a href="{{ url_for('cadastro') }}">Cadastrar</a>
+        </div>
+    </header>
+    
+    <div class="auth-container">
+        <h2 style="text-align: center; display: block;">Acesso do Cliente</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required>
+            
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" required>
+            
+            <button type="submit">Entrar</button>
+        </form>
+        <p style="text-align: center; margin-top: 15px;">
+            Não tem uma conta? <a href="{{ url_for('cadastro') }}">Cadastre-se</a>
+        </p>
+    </div>
+</body>
+</html>

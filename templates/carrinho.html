@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Carrinho</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+        <div class="header-links">
+            <span class="saudacao">Olá, {{ session.usuario_nome }}!</span>
+            <a href="{{ url_for('meus_pedidos') }}">Meus Pedidos</a> 
+            <a href="{{ url_for('catalogo') }}">Continuar Comprando</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </header>
+
+    <div class="checkout-container"> 
+        <h2>Meu Carrinho</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if not itens_carrinho %}
+            <p>Seu carrinho está vazio.</p>
+            <a href="{{ url_for('catalogo') }}" class="btn-primary" style="display: block; width: 100%; margin-top: 20px;">Voltar ao Catálogo</a>
+        {% else %}
+            <table class="carrinho-tabela">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Preço</th>
+                        <th>Quantidade</th>
+                        <th>Subtotal</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in itens_carrinho %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center;">
+                                <img src="{{ item.imagem_url }}" alt="{{ item.nome }}">
+                                <span>{{ item.nome }}</span>
+                            </div>
+                        </td>
+                        <td>R$ {{ "%.2f"|format(item.preco)|replace('.', ',') }}</td>
+                        
+                        <td>
+                            <form method="POST" action="{{ url_for('atualizar_carrinho') }}" style="display: flex; align-items: center;">
+                                <input type="hidden" name="id_produto" value="{{ item.id_produto }}">
+                                <input type="number" name="quantidade" class="input-qtd" 
+                                       value="{{ item.quantidade }}" 
+                                       min="1" 
+                                       max="{{ item.estoque }}">
+                                <button type="submit" class="btn-atualizar">Atualizar</button>
+                            </form>
+                        </td>
+
+                        <td>R$ {{ "%.2f"|format(item.subtotal)|replace('.', ',') }}</td>
+                        
+                        <td>
+                            <a href="{{ url_for('remover_do_carrinho', id_produto=item.id_produto) }}" class="btn-remover">
+                                Remover
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="carrinho-total">
+                <div class="total-row">
+                    <span>Total:</span>
+                    <span>R$ {{ "%.2f"|format(total_carrinho)|replace('.', ',') }}</span>
+                </div>
+                <a href="{{ url_for('checkout') }}" class="btn-finalizar">Finalizar Pedido</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

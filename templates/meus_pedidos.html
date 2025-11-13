@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Meus Pedidos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+        
+        <div class="header-links">
+            <span class="saudacao">Olá, {{ session.usuario_nome }}!</span>
+            <a href="{{ url_for('carrinho') }}">Ver Carrinho ({{ quantidade_carrinho }})</a>
+            <a href="{{ url_for('catalogo') }}">Catálogo</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </header>
+
+    <div class="checkout-container"> 
+        <h2>Meus Pedidos</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if not pedidos_com_info %}
+            <p>Você ainda não fez nenhum pedido.</p>
+        {% else %}
+            {% for p_info in pedidos_com_info %}
+                <div class="pedido-container">
+                    <div class="pedido-header">
+                        <h3>Pedido #{{ p_info.pedido.id_pedido }}</h3>
+                        <span>Data: {{ p_info.pedido.data_pedido.strftime('%d/%m/%Y às %H:%M') }}</span>
+                        <span class="status {% if p_info.status_simulado == 'Entregue' %}entregue{% endif %}">
+                            {{ p_info.status_simulado }}
+                        </span>
+                    </div>
+                    <div class="pedido-body">
+                        <p>Itens comprados:</p>
+                        <ul class="itens-lista">
+                            {% for item_aval in p_info.itens_com_avaliacao %}
+                            <li>
+                                <img src="{{ item_aval.item.produto.imagem_url }}" alt="{{ item_aval.item.produto.nome }}">
+                                <div class="item-info">
+                                    <strong>{{ item_aval.item.produto.nome }}</strong>
+                                    <br>
+                                    <small>
+                                        {{ item_aval.item.quantidade }} un. x R$ {{ "%.2f"|format(item_aval.item.preco_unitario)|replace('.', ',') }}
+                                    </small>
+                                </div>
+                                <div style="margin-left: auto;">
+                                    {% if item_aval.avaliacao_existente %}
+                                        <span class="link-avaliar" style="color: green; font-weight: bold;">Avaliado ({{ item_aval.avaliacao_existente.nota }}★)</span>
+                                    {% elif item_aval.pode_avaliar %}
+                                        <a href="{{ url_for('avaliar_produto', id_produto=item_aval.item.id_produto) }}" class="link-avaliar">Avaliar Produto</a>
+                                    {% endif %}
+                                </div>
+                            </li>
+                            {% endfor %} 
+                        </ul>
+                        <div class="total">
+                            Total: R$ {{ "%.2f"|format(p_info.pedido.total)|replace('.', ',') }}
+                        </div>
+                        <small>Pago com: {{ p_info.pedido.metodo_pagamento }}</small>
+                        
+                        <a href="{{ url_for('rastreio', id_pedido=p_info.pedido.id_pedido) }}" class="link-rastreio">Acompanhar Pedido</a>
+                    </div>
+                </div>
+            {% endfor %} 
+        {% endif %}
+    </div>
+</body>
+</html>

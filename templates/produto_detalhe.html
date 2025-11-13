@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ produto.nome }} - Detalhes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .detalhe-produto-container {
+            max-width: 900px; margin: 30px auto; padding: 20px; background-color: white; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); display: flex; gap: 30px;
+        }
+        .detalhe-imagem { flex: 1; }
+        .detalhe-imagem img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 10px; }
+        .detalhe-info { flex: 2; }
+        .detalhe-info h2 { display: block; margin-bottom: 5px; color: #d9534f; }
+        .detalhe-preco { font-size: 1.8em; font-weight: bold; margin-bottom: 20px; color: #333; }
+        .detalhe-descricao { margin-bottom: 20px; color: #555; }
+        .btn-adicionar-grande { padding: 12px 20px; font-size: 1.1em; }
+        
+        .rating-display { font-size: 1.5em; color: #d2a67c; margin-bottom: 5px; }
+        .rating-stars { display: inline-block; }
+        .reviews-section { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; }
+        .reviews-list { list-style: none; padding: 0; }
+        .review-item { border: 1px solid #f0f0f0; padding: 15px; border-radius: 8px; margin-bottom: 15px; background-color: #fafafa; }
+        .review-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9em; }
+        .review-note { color: #d2a67c; font-weight: bold; }
+        .review-comment { font-size: 1em; color: #333; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+        
+        <div class="header-links">
+            {% if session.usuario_nome %}
+                <span class="saudacao">Olá, {{ session.usuario_nome }}!</span>
+                <a href="{{ url_for('meus_pedidos') }}">Meus Pedidos</a>
+                <a href="{{ url_for('carrinho') }}">Ver Carrinho ({{ quantidade_carrinho }})</a>
+                <a href="{{ url_for('logout') }}">Sair</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Fazer Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="detalhe-produto-container">
+        <div class="detalhe-imagem">
+            <img src="{{ produto.imagem_url }}" alt="{{ produto.nome }}">
+        </div>
+        <div class="detalhe-info">
+            <h2>{{ produto.nome }}</h2>
+            
+            {% if total_avaliacoes > 0 %}
+                <div class="rating-display">
+                    Média: 
+                    <span class="rating-stars">{{ '★' * media_nota|round }}</span> 
+                    ({{ media_nota }}/5.0)
+                </div>
+                <small>{{ total_avaliacoes }} avaliaç{{"ão" if total_avaliacoes == 1 else "ões"}} de clientes</small>
+            {% else %}
+                <div class="rating-display">Nenhuma avaliação ainda.</div>
+            {% endif %}
+
+            <div class="detalhe-preco">R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</div>
+            <div class="detalhe-descricao">{{ produto.descricao }}</div>
+            
+            <p>Estoque disponível: {{ produto.estoque }}</p>
+
+            <a href="{{ url_for('adicionar_carrinho', id_produto=produto.id_produto) }}" class="btn-primary btn-adicionar-grande">
+                Adicionar ao Pedido
+            </a>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="flash {{ category }}" style="margin-top: 20px;">
+                      {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    
+    <div class="checkout-container reviews-section">
+        <h3>Comentários dos Clientes</h3>
+        {% if avaliacoes_com_usuario %}
+            <ul class="reviews-list">
+                {% for avaliacao, nome_usuario in avaliacoes_com_usuario %}
+                    <li class="review-item">
+                        <div class="review-header">
+                            <span class="review-note">
+                                {{ '★' * avaliacao.nota }} (Nota {{ avaliacao.nota }})
+                            </span>
+                            <small>Por: {{ nome_usuario }}</small>
+                        </div>
+                        <p class="review-comment">{{ avaliacao.comentario or "O cliente não deixou um comentário." }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Seja o primeiro a avaliar este produto!</p>
+        {% endif %}
+    </div>
+
+    <p style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('catalogo') }}" class="voltar">&laquo; Voltar ao Catálogo</a>
+    </p>
+</body>
+</html>

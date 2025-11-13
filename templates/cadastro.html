@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Catálogo de Cupcakes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="logomarca">LOGOMARCA</div>
+        
+        <div class="header-links">
+            {% if session.usuario_nome %}
+                <span class="saudacao">Olá, {{ session.usuario_nome }}!</span>
+                <a href="#">Meus Pedidos</a>
+                <a href="{{ url_for('carrinho') }}">Ver Carrinho ({{ quantidade_carrinho }})</a>
+                <a href="{{ url_for('logout') }}">Sair</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Fazer Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <hr style="margin: 20px 0;">
+
+    <div class="catalogo-grid">
+        {% for produto in lista_de_produtos %}
+            <div class="produto-card">
+                
+                <img src="{{ produto.imagem_url }}" alt="{{ produto.nome }}">
+                <h3>{{ produto.nome }}</h3>
+                <div class="preco">R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</div>
+                
+                <div class="popup-detalhe">
+                    <img src="{{ produto.imagem_url }}" alt="Detalhe do produto">
+                    <h4>{{ produto.nome }}</h4>
+                    <p>{{ produto.descricao }}</p>
+                    <div class="popup-preco">R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</div>
+
+                    <a href="{{ url_for('adicionar_carrinho', id_produto=produto.id_produto) }}" class="btn-primary">
+                        Adicionar ao Pedido
+                    </a>
+                </div>
+                
+            </div>
+        {% endfor %}
+        
+        {% if not lista_de_produtos %}
+            <p>Nenhum produto encontrado.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
